@@ -81,6 +81,20 @@ app.post("/send-message", (req, res) => {
     });
   }
 
+  app.get("/poll", (req, res) => {
+  const uid = String(req.query.uid || "").trim();
+  if (!uid) {
+    return res.json({ ok: true, notifications: [] });
+  }
+
+  const queue = pendingNotifications[uid] || [];
+  pendingNotifications[uid] = [];
+  savePending();
+
+  return res.json({ ok: true, notifications: queue });
+});
+  
+  
   const payload = {
     id: Date.now().toString(),
     senderUid: String(senderUid || ""),
